@@ -1,1 +1,0 @@
-Link Báo cáo cuối kỳ: https://drive.google.com/file/d/10L2g1WpAVbfCi6aTwGqNjwDBKmlPgnhK/view?usp=sharing
