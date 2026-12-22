@@ -21,7 +21,7 @@ Hướng dẫn thao tác chi tiết theo 3 vai trò người dùng: Quản trị
 
 > **Đồ án môn học:** Bộ môn Kỹ thuật phần mềm ứng dụng — Khoa Điện – Điện tử — Ngành KT Điện tử – Viễn thông
 > **Giảng viên hướng dẫn:** ThS. Hoàng Quang Huy
-> **Nhóm thực hiện (N07):** Trần Minh Quân (202414322) • Vũ Ngọc Quang (202414335) • Đỗ Việt Anh (202413975)
+> **Nhóm thực hiện (N07):** 173820_N07_Tv1 • 173820_N07_Tv2 • 173820_N07_Tv3
 
 ---
 

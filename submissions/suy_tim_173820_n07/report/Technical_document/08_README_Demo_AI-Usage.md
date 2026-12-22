@@ -25,9 +25,9 @@ Bảng dưới đây thể hiện sự phân công nhiệm vụ giữa các thà
 
 | STT | Tên thành viên | MSSV | Vai trò chính | Phân công công việc chính |
 |---|---|---|---|---|
-| 1 | Vũ Ngọc Quang | 202414322 | BA | Tìm hiểu bài toán, thu thập, tổng hợp, phân tích yêu cầu người dùng; viết đặc tả SRS; vẽ các sơ đồ hệ thống; cùng Dev và Tester hoàn thiện sản phẩm  |
-| 2 | Trần Minh Quân | 202414322 | Developer | Phát triển Website; kiểm tra, sửa lỗi và tối ưu mã nguồn; thực hiện triển khai và cải tiến sản phẩm cùng với BA và Tester |
-| 3 | Đỗ Việt Anh | 202413975 | Tester | Nghiệm thu, kiểm tra sản phẩm, so sánh với yêu cầu người dùng; cùng góp ý sửa đổi, cải tiến sản phẩm; hoàn thành các báo cáo, tài liệu về sản phẩm. |
+| 1 | TV1 | x | BA | Tìm hiểu bài toán, thu thập, tổng hợp, phân tích yêu cầu người dùng; viết đặc tả SRS; vẽ các sơ đồ hệ thống; cùng Dev và Tester hoàn thiện sản phẩm  |
+| 2 | TV2 | x | Developer | Phát triển Website; kiểm tra, sửa lỗi và tối ưu mã nguồn; thực hiện triển khai và cải tiến sản phẩm cùng với BA và Tester |
+| 3 | TV3| x | Tester | Nghiệm thu, kiểm tra sản phẩm, so sánh với yêu cầu người dùng; cùng góp ý sửa đổi, cải tiến sản phẩm; hoàn thành các báo cáo, tài liệu về sản phẩm. |
 
 ## 8.4. Sử dụng công cụ AI (AI_USAGE.md)
 

@@ -94,6 +94,11 @@ npm start
 * **Tên đăng nhập:** `minhquantran2006`
 * **Mật khẩu:** `Lamvlog06`
 * **Chức năng kiểm tra:** Quản lý danh sách tài khoản người dùng, khóa/mở khóa tài khoản, xem ma trận phân quyền RBAC toàn hệ thống, và tra cứu nhật ký kiểm toán y tế (*Audit Logs*)[cite: 1, 4].
+
+### Video demo
+Link video demo:
+https://drive.google.com/file/d/1BPZ5Rmjiy9ox2zQ4bOZk2TMzHh3-su1g/view?usp=drive_link
+
 ## 5. Hướng phát triển Tuần 11–15
 
 | Tuần | Mục tiêu | Đầu việc chính | Phụ trách (MSSV) | Tiêu chí hoàn thành | Trạng thái |
