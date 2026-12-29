@@ -2,7 +2,7 @@
 
 * **Đề tài:** Hệ thống Quản lý Bệnh nhân Suy tim tại Bệnh viện Hữu Nghị (**CardioCare v1.0**)
 * **Nhóm thực hiện:** Nhóm N07 — Lớp 173820 (Học phần ET3260 – Kỹ thuật phần mềm ứng dụng)
-* **Thành viên:** Trần Minh Quân (202413615) · Vũ Ngọc Quang (202413584) · Đỗ Việt Anh (202413019)
+* **Thành viên:** `173820_N07_tv1` · `173820_N07_tv2` · `173820_N07_tv3`
 * **Sản phẩm demo:** https://cadiocare-75pg.vercel.app/
 * **Pull Request nộp bài:** [PR #98 (`submit/suy_tim-173820_n07-v3`)](https://github.com/fossbk-spec/ktpmud-project/pull/98)
 * **Ngày tổng hợp:** 29/12/2026
