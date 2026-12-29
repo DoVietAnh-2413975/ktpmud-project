@@ -1,7 +1,7 @@
 # MỤC LỤC MINH CHỨNG HẠNG MỤC NÂNG CAO (1 TRANG)
 
 * **Đề tài:** CardioCare – Hệ thống quản lý bệnh nhân suy tim tại Bệnh viện Hữu Nghị
-* **Nhóm thực hiện:** Nhóm N07 – Lớp 173820 (Trần Minh Quân, Vũ Ngọc Quang, Đỗ Việt Anh)
+* **Nhóm thực hiện:** Nhóm N07 – Lớp 173820 (`173820_N07_tv1`, `173820_N07_tv2`, `173820_N07_tv3`)
 * **Nhánh nộp bài (PR #98):** `submit/suy_tim-173820_n07-v3` | **Demo:** https://cadiocare-75pg.vercel.app/
 
 | STT | Hạng mục nâng cao | Thực hiện | Vị trí minh chứng (File / Commit / Link) |

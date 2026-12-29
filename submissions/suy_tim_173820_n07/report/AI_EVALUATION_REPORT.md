@@ -199,7 +199,7 @@ Về việc nghiên cứu tích hợp AI vào sản phẩm trong tương lai, nh
 | Hạng mục khai báo trong `AI_USAGE.md` | Công cụ AI hỗ trợ | Mã commit đối chiếu (PR #98) | Phạm vi tệp & Mức độ chỉnh sửa thủ công của nhóm |
 | :--- | :--- | :--- | :--- |
 | Khởi tạo cấu trúc nộp bài, mã nguồn Frontend/Backend & schema DB | Gemini Pro | `a8dcefd`, `0948c2b`, `32befed` | Khung React/FastAPI/SQLAlchemy; nhóm tự ghép luồng 3 vai trò, sửa CORS, chỉnh đồng bộ API và dữ liệu mẫu Zero PII. |
-| Tài liệu kiểm thử (`Test_report_v1.md`) & kiểm thử tự động | Gemini Pro | `513eae2`, `7f4e122` | AI gợi ý khung bảng test case; thành viên Đỗ Việt Anh tự chạy thủ công 15/15 kịch bản, chụp 8 ảnh màn hình thật. |
+| Tài liệu kiểm thử (`Test_report_v1.md`) & kiểm thử tự động | Gemini Pro | `513eae2`, `7f4e122` | AI gợi ý khung bảng test case; thành viên `173820_N07_tv3` tự chạy thủ công 15/15 kịch bản, chụp 8 ảnh màn hình thật. |
 | Bộ tài liệu kỹ thuật, báo cáo PDF, slide bảo vệ & phản biện | ChatGPT, Gemini Pro | `ec291d8`, `ce33e9f`, `370bd65`, `c86b66e`, `e6523b8`, `dadf829`, `b22c5fc` | AI hỗ trợ chuẩn hóa bố cục Markdown/LaTeX; nhóm tự rà soát toàn bộ số liệu khảo sát ($N=26$), sơ đồ C4/UML và biên dịch PDF. |
 | Chuẩn hóa khai báo `AI_USAGE.md` & `PHAN_BIEN.md` đúng vị trí root | Gemini Pro | `47ecf24`, `bbdebad` | Nhóm kiểm tra bằng `scripts/validate_submission.py` đạt `[PASSED]` trước khi đẩy lên PR #98. |
 
