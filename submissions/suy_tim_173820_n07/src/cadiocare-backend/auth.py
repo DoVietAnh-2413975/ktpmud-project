@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 import bcrypt
-from jose import jwt
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError, jwt
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
@@ -9,6 +11,7 @@ from sqlalchemy.orm import Session
 SECRET_KEY = "cadiocare_secret_key_secure_2026"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 480
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_password_hash(password: str) -> str:
@@ -44,6 +47,51 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
+
+
+def decode_access_token(token: str) -> dict:
+    """Giải mã và kiểm tra tính hợp lệ của JWT Bearer token."""
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if not payload.get("sub") or not payload.get("role"):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token không hợp lệ hoặc thiếu thông tin vai trò.",
+            )
+        return payload
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token không hợp lệ hoặc đã hết hạn.",
+        )
+
+
+def get_current_user(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
+) -> dict:
+    """Dependency xác thực JWT ở phía máy chủ cho các endpoint được bảo vệ."""
+    if not credentials or credentials.scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Yêu cầu xác thực Bearer Token.",
+        )
+    return decode_access_token(credentials.credentials)
+
+
+def require_roles(*allowed_roles: str) -> Callable:
+    """Dependency kiểm tra phân quyền RBAC phía máy chủ theo vai trò trong JWT."""
+    allowed = {r.upper() for r in allowed_roles}
+
+    def _role_checker(current_user: dict = Depends(get_current_user)) -> dict:
+        user_role = str(current_user.get("role", "")).upper()
+        if user_role not in allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Vai trò '{user_role}' không có quyền truy cập chức năng này (yêu cầu: {', '.join(sorted(allowed))}).",
+            )
+        return current_user
+
+    return _role_checker
 
 
 def find_user_by_identifier(db: Session, user_model: Any, identifier: str) -> Optional[Any]:

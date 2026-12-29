@@ -3,8 +3,10 @@ from datetime import datetime, timezone
 import json
 from typing import Annotated, Any, Dict, List, Optional
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, inspect, or_, text
 from sqlalchemy.orm import Session
@@ -14,7 +16,9 @@ from auth import (
     authenticate_user_login,
     create_access_token,
     find_user_by_identifier,
+    get_current_user,
     get_password_hash,
+    require_roles,
 )
 from database import engine, get_db
 from models import Appointment, Base, MedicalTemplate, Patient, User
@@ -67,6 +71,41 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(HTTPException)
+async def unified_http_exception_handler(request: Request, exc: HTTPException):
+    """Định dạng lỗi HTTP thống nhất trên toàn bộ API CardioCare."""
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "status": "error",
+            "error": {
+                "code": exc.status_code,
+                "message": exc.detail,
+                "path": request.url.path,
+            },
+            "detail": exc.detail,
+        },
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def unified_validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Định dạng lỗi dữ liệu đầu vào (422) thống nhất trên toàn bộ API CardioCare."""
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content={
+            "status": "error",
+            "error": {
+                "code": status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "message": "Dữ liệu đầu vào không hợp lệ.",
+                "details": exc.errors(),
+                "path": request.url.path,
+            },
+            "detail": exc.errors(),
+        },
+    )
 
 
 @app.get("/", summary="Kiểm tra trạng thái hoạt động của server")
@@ -268,7 +307,11 @@ def register_user(form_data: RegisterRequest, db: Session = Depends(get_db)):
 
 @app.get("/api/admin/users", summary="Lấy danh sách toàn bộ tài khoản từ database")
 @app.get("/api/users", summary="Lấy danh sách tài khoản")
-def get_admin_users(role: Optional[str] = None, db: Session = Depends(get_db)):
+def get_admin_users(
+    role: Optional[str] = None,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(require_roles("ADMIN")),
+):
     query = db.query(User)
     if role:
         query = query.filter(func.upper(User.role) == role.strip().upper())
@@ -293,7 +336,11 @@ class ApproveUserPayload(BaseModel):
     "/api/admin/users/approve",
     summary="Tạo hoặc cấp quyền tài khoản chính thức trên database",
 )
-def approve_user_account(payload: ApproveUserPayload, db: Session = Depends(get_db)):
+def approve_user_account(
+    payload: ApproveUserPayload,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(require_roles("ADMIN")),
+):
     clean_username = payload.username.strip()
     if not clean_username:
         raise HTTPException(status_code=400, detail="Thiếu tên đăng nhập.")
@@ -867,7 +914,11 @@ def publish_to_rabbitmq(exchange: str, routing_key: str, message: dict):
 # API 1: POST /vitals - Tiếp nhận sinh hiệu & Phát sinh cảnh báo tự động
 # ============================================================================
 @app.post("/vitals", status_code=status.HTTP_201_CREATED, summary="Tiếp nhận và kiểm định sinh hiệu ngoại trú")
-def create_vital_signs(payload: VitalSignCreate, background_tasks: BackgroundTasks):
+def create_vital_signs(
+    payload: VitalSignCreate,
+    background_tasks: BackgroundTasks,
+    current_user: dict = Depends(get_current_user),
+):
     record = {
         "id": f"VS-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "patient_id": payload.patient_id,
@@ -913,7 +964,11 @@ def create_vital_signs(payload: VitalSignCreate, background_tasks: BackgroundTas
 # API 2: PUT /alerts/{id}/acknowledge - Xử lý cảnh báo (Hình 3.3)
 # ============================================================================
 @app.put("/alerts/{id}/acknowledge", summary="Bác sĩ xác nhận xử lý cảnh báo (Acknowledge)")
-def acknowledge_alert(id: str, doctor_id: str = "DOC-2026-001"):
+def acknowledge_alert(
+    id: str,
+    doctor_id: str = "DOC-2026-001",
+    current_user: dict = Depends(require_roles("DOCTOR", "ADMIN")),
+):
     if id not in fake_db_alerts:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -940,7 +995,10 @@ def acknowledge_alert(id: str, doctor_id: str = "DOC-2026-001"):
 # API 3: POST /etl/normalize - Chuẩn hóa dữ liệu thô thành 211 biến snake_case
 # ============================================================================
 @app.post("/etl/normalize", summary="Chuẩn hóa gói tin HIS/EMR, LIS, PACS sang 211 biến snake_case")
-def normalize_etl_payload(payload: EtlRawPayload):
+def normalize_etl_payload(
+    payload: EtlRawPayload,
+    current_user: dict = Depends(require_roles("DOCTOR", "ADMIN")),
+):
     raw = payload.raw_data
 
     normalized_variables = {

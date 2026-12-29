@@ -193,4 +193,26 @@ Do đó, kết quả truy vết cần được xem xét trên cả hai phương 
 
 RTM đã cung cấp mối liên hệ giữa các yêu cầu trong SRS, chức năng của sản phẩm và hoạt động kiểm thử. Ma trận giúp nhóm theo dõi phạm vi đã hiện thực hóa, xác định những yêu cầu cần kiểm tra bổ sung và làm cơ sở cho việc hoàn thiện hệ thống.
 
-RTM cần được cập nhật khi yêu cầu thay đổi,sau khi chức năng được bổ sung hoặc kết quả kiểm thử được điều chỉnh.
+RTM cần được cập nhật khi yêu cầu thay đổi, sau khi chức năng được bổ sung hoặc kết quả kiểm thử được điều chỉnh.
+
+---
+
+## 7. BẢNG TRUY VẾT ĐẦY ĐỦ (YÊU CẦU + TIÊU CHÍ CHẤP NHẬN + ƯU TIÊN → THIẾT KẾ/API → KIỂM THỬ → TRẠNG THÁI THẬT)
+
+Bảng dưới đây hợp nhất đầy đủ từ Product Backlog (`01_project-charter_back-log_acceptance.md`), SRS (`FR/NFR`), đặc tả API (`05_API.md` / `openapi.json`) đến kiểm thử thủ công (`Test_report_v1.md`) và kiểm thử tự động (`test_core_rbac.py`):
+
+| Mã YC / Backlog | Ưu tiên | Tiêu chí chấp nhận kiểm chứng được (AC) | Thiết kế / Màn hình / API | Kiểm thử & Minh chứng | Trạng thái thật |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **FR-01 / PB-01** Đăng nhập hệ thống | High | **AC-01:** Tài khoản hợp lệ trả JWT `200 OK` và điều hướng đúng vai trò. | `Login.tsx`; `POST /api/auth/login` | `TC_LOGIN_01`; `test_register_and_login_flow` | **Đã xong** |
+| **FR-02 / PB-02** Kiểm tra đăng nhập & quên mật khẩu | High | **AC-01, AC-02:** Sai mật khẩu trả `401`; tài khoản bị khóa/chờ duyệt trả `403`; mở được form khôi phục. | `Login.tsx`, `Register.tsx`; `POST /api/auth/login`, `/register` | `TC_LOGIN_02..04`; `test_login_blocked_for_locked_and_pending_accounts` | **Đã xong** |
+| **FR-03 / PB-01** Quản lý phiên JWT | High | **AC-01:** Token có thời hạn `exp`; token giả mạo hoặc hết hạn bị máy chủ từ chối `401`. | `auth.py` (`create_access_token`, `decode_access_token`) | `test_jwt_create_and_decode_valid_expired_invalid`; `test_rbac_unauthenticated_rejected_401` | **Đã xong** |
+| **FR-04 / PB-10** Phân quyền theo vai trò (RBAC) | High | **AC-08:** `PATIENT` gọi API `ADMIN`/`DOCTOR` bị máy chủ chặn `403`; `ADMIN` truy cập hợp lệ `200`. | `auth.py` (`require_roles`); Frontend `App.tsx` | `TC_ADMIN_01`, `TC_TRACK_01`; `test_rbac_*` (4 test tự động) | **Đã xong** (cho các endpoint bảo vệ chính) |
+| **FR-05 / PB-04** Xem danh sách tài khoản (Admin) | High | **AC-03:** Admin xem đủ danh sách tài khoản từ PostgreSQL; lọc được theo vai trò. | `AdminUserManagement.tsx`; `GET /api/admin/users` | `TC_ADMIN_01`; `test_rbac_admin_allowed_200` | **Đã xong** |
+| **FR-06 / PB-05** Đổi mật khẩu, phê duyệt, khóa/mở khóa | High | **AC-04:** Admin cập nhật mật khẩu/trạng thái thành công, mật khẩu mới đăng nhập được ngay. | `AdminUserManagement.tsx`; `POST /api/admin/users/approve` | `TC_ADMIN_02..04`; `test_rbac_admin_allowed_200` | **Đã xong** |
+| **FR-07 / PB-06** Nhập chỉ số sinh hiệu (Bệnh nhân) | High | **AC-05:** Gửi sinh hiệu hợp lệ trả `201`; huyết áp tâm thu $\ge 160$ mmHg tự sinh cảnh báo `YELLOW_BP_HIGH`. | `Tab51ScheduleVitals.tsx`; `POST /vitals` | `TC_VITAL_01`; `test_vitals_normal_high_bp_and_validation_error` | **Đã xong** |
+| **FR-08 / PB-06** Kiểm tra dữ liệu sinh hiệu đầu vào | High | **AC-05:** Bỏ trống hoặc nhập sai ngưỡng (cân nặng $<20$ kg) trả `422` theo định dạng lỗi chuẩn. | Pydantic `VitalSignCreate` (`main.py`) | `TC_VITAL_02`; `test_vitals_normal_high_bp_and_validation_error` | **Đã xong** |
+| **FR-09 / PB-07** Lưu & đồng bộ dữ liệu hồ sơ/lịch hẹn | High | **AC-05:** Dữ liệu lưu lại chính xác khi tải lại; đồng bộ hồ sơ/lịch hẹn/mẫu bệnh án qua DB. | `cadiocareStorage.ts`; `/api/patients`, `/api/appointments`, `/api/medical-templates` | `TC_VITAL_03`; `test_patient_appointment_template_sync_apis` | **Làm một phần** (hồ sơ/lịch hẹn/mẫu BA đã có API DB; sinh hiệu còn lưu `LocalStorage`) |
+| **FR-10 / PB-08** Theo dõi sinh hiệu & xử lý cảnh báo (BS) | High | **AC-06:** Bác sĩ xem biểu đồ & xác nhận cảnh báo `PUT /alerts/{id}/acknowledge` chuyển sang `ACKNOWLEDGED`. | `PatientVisitPanel.tsx`; `PUT /alerts/{id}/acknowledge` | `TC_TRACK_01..03`; `test_alert_acknowledge_and_etl_normalize` | **Đã xong** (cảnh báo luật tĩnh) |
+| **FR-11 / PB-09** Chuẩn hóa dữ liệu ETL (Bác sĩ) | Medium | **AC-07:** Gửi gói tin thô trả `200` với `211` biến `snake_case` và trạng thái `SUCCESS_NORMALIZED`. | `HospitalDataIntegration.tsx`; `POST /etl/normalize` | `TC_DOCTOR_01`; `test_alert_acknowledge_and_etl_normalize`; `test_kpis.py` | **Làm một phần** (mô phỏng ETL, chưa nối HIS thật) |
+| **FR-12** Hỗ trợ quyết định lâm sàng (AI-CDSS) | Low (v2) | Huấn luyện & kiểm định 4 mô hình AI trên tập dữ liệu lâm sàng được duyệt. | Kiến trúc mục tiêu Chương 3 (`ai_cdss.py` khung) | Chưa kiểm thử | **Chưa xong** (Out of scope v1.0) |
+| **FR-13** Tích hợp HIS/EMR, LIS, PACS (HL7/FHIR) | Low (v2) | Đồng bộ hai chiều thời gian thực với hạ tầng bệnh viện thật. | Kiến trúc mục tiêu Chương 3 | Chưa kiểm thử | **Chưa xong** (Out of scope v1.0) |

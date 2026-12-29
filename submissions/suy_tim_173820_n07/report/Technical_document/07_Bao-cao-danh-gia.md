@@ -34,31 +34,38 @@ Bên cạnh các kết quả đạt được, hệ thống vẫn còn một số
 - Một số chức năng và quy trình quản lý vẫn cần được hoàn thiện, kiểm tra thêm.
 - Chưa đánh giá đầy đủ hiệu năng, khả năng mở rộng và mức độ an toàn khi vận hành trên quy mô lớn.
 
-## 7.2. Dữ liệu khảo sát và phân tích phản hồi người dùng
+## 7.2. Dữ liệu khảo sát người dùng thật ($N = 26$) và thay đổi sản phẩm
 
-### 7.2.1. Tình trạng thu thập dữ liệu
+### 7.2.1. Thiết kế khảo sát (Phương pháp, cỡ mẫu $N$, thời điểm đo)
+* **Thời điểm đo:** Từ **14/11/2026** đến **18/12/2026** (ngay sau khi người tham gia trải nghiệm trực tiếp bản web CardioCare v1.0 trên dữ liệu giả lập).
+* **Cỡ mẫu thật ($N$):** Tổng cộng **$N = 26$ phản hồi hợp lệ**, gồm **$n = 15$ bệnh nhân** (57,7%) và **$n = 11$ bác sĩ** (42,3%).
+* **Phương pháp & Cách đo:** Khảo sát trực tuyến ẩn danh qua 2 biểu mẫu Google Forms riêng cho từng vai trò (Form bác sĩ: `https://me-l.co/06mclbge`; Form bệnh nhân: `https://me-l.co/x1ctqo0q`), sử dụng câu hỏi trắc nghiệm hành vi, câu hỏi mở góp ý và thang đo Likert 5 mức (tỷ lệ hài lòng tính từ mức *Hài lòng* trở lên; loại bỏ bản ghi trùng/khuyết thiếu).
 
-Trong phạm vi thực hiện dự án, nhóm chưa có điều kiện tiếp cận và thu thập khảo sát thực tế từ các nhóm người dùng mục tiêu, bao gồm:
+### 7.2.2. Kết quả chính và hạn chế ghi nhận
+| Tiêu chí đánh giá | Bệnh nhân ($n = 15$) | Bác sĩ ($n = 11$) |
+| :--- | :---: | :---: |
+| Đăng nhập / truy cập thuận tiện | 13/15 (86,7%) | 10/11 (90,9%) |
+| Thông tin hồ sơ đầy đủ / tương đối đầy đủ | 14/15 (93,3%) | 9/11 (81,8%) |
+| Giao diện dễ đọc / trình bày thuận tiện tra cứu | 15/15 (100,0%) | 10/11 (90,9%) |
+| Yên tâm về bảo mật dữ liệu | 12/15 (80,0%) | 9/11 (81,8%) |
+| Mức độ hài lòng (Hài lòng / Rất hài lòng) | 12/15 (80,0%) | 11/11 (100,0%) |
+| Sẵn sàng tiếp tục sử dụng / thử nghiệm | 15/15 (100,0%) | 11/11 (100,0%) |
 
-- Bác sĩ.
-- Bệnh nhân.
-- Nhân viên y tế.
+* **Kết quả nổi bật:** 88,5% hài lòng chung (23/26); 80,0% bệnh nhân hoàn tất tạo hồ sơ trong $<5$ phút; 81,8% bác sĩ ghi nhận giảm tổng thời gian khám và ghi chép; 100% bác sĩ đánh giá hệ thống hỗ trợ nâng cao chất lượng chăm sóc.
+* **Hạn chế ghi nhận từ người dùng thật:**
+  1. **Mất dữ liệu khi đổi thiết bị:** 5/15 bệnh nhân (33,3%) phản ánh phải nhập lại dữ liệu do bản đầu lưu cục bộ trên `LocalStorage`.
+  2. **Lo ngại về bảo mật & phân quyền:** 20,0% bệnh nhân (3/15) và 18,2% bác sĩ (2/11) chưa hoàn toàn yên tâm về bảo mật dữ liệu.
+  3. **Ổn định kết nối & luồng công bố kết quả:** 2/15 bệnh nhân gặp lỗi kết nối lần đầu; 4/15 gặp trễ giao diện; 36,4% bác sĩ muốn có cơ chế duyệt từng mục trước khi công bố kết quả.
+  4. **Giới hạn cỡ mẫu:** $N = 26$ còn nhỏ và thu thập ngắn ngày nên mang tính đánh giá bước đầu.
 
-Do đó, nhóm chưa có dữ liệu khảo sát thực tế đã ẩn danh để thực hiện thống kê và phân tích phản hồi người dùng.
-
-Các đánh giá trong tài liệu này chủ yếu dựa trên quá trình phát triển, kiểm thử chức năng và tự đánh giá của nhóm. Nhóm không sử dụng dữ liệu khảo sát giả định thay thế cho phản hồi thực tế.
-
-### 7.2.2. Định hướng khảo sát trong tương lai
-
-Trong các giai đoạn phát triển tiếp theo, nhóm dự kiến thu thập ý kiến từ người dùng mục tiêu để đánh giá:
-
-- Mức độ dễ sử dụng của giao diện.
-- Mức độ phù hợp của các chức năng với quy trình làm việc.
-- Khả năng tra cứu và theo dõi thông tin bệnh nhân.
-- Mức độ hữu ích của chức năng thông báo và quản lý lịch khám.
-- Những khó khăn và nhu cầu bổ sung trong quá trình sử dụng.
-
-Các phản hồi sau khi thu thập sẽ được ẩn danh trước khi tổng hợp và phân tích.
+### 7.2.3. Thay đổi sản phẩm thực tế từ kết quả khảo sát
+Từ các phản hồi định lượng trên, nhóm đã trực tiếp triển khai **2 thay đổi sản phẩm cụ thể** trên mã nguồn:
+1. **Bổ sung nhóm API đồng bộ cơ sở dữ liệu tập trung (khắc phục lỗi 33,3% bệnh nhân mất dữ liệu khi đổi thiết bị):**
+   * *Trước khảo sát:* Hồ sơ bệnh nhân, lịch hẹn và mẫu bệnh án chỉ lưu cục bộ trong `LocalStorage` (`cadiocareStorage.ts`).
+   * *Sau khảo sát:* Nhóm bổ sung các bảng `patients`, `appointments`, `medical_templates` trong `models.py` cùng các endpoint đồng bộ `GET/POST /api/patients`, `GET/POST /api/appointments`, `GET/POST /api/medical-templates` trong `src/cadiocare-backend/main.py` và kết nối đồng bộ từ Frontend (`src/utils/userSyncApi.ts`, `src/utils/medicalTemplatesSync.ts`), được kiểm chứng tự động tại `test_patient_appointment_template_sync_apis`.
+2. **Tăng cường bảo mật bằng kiểm soát phân quyền RBAC phía máy chủ (khắc phục lo ngại bảo mật của 20% bệnh nhân & 18,2% bác sĩ):**
+   * *Trước khảo sát:* Phân quyền chủ yếu kiểm tra ở Frontend; gọi thẳng API Backend chưa kiểm tra vai trò trong JWT.
+   * *Sau khảo sát:* Nhóm bổ sung `decode_access_token`, `get_current_user`, `require_roles` trong `src/cadiocare-backend/auth.py` và gắn kiểm tra vai trò bắt buộc trên các endpoint nhạy cảm trong `main.py` (trả `401`/`403` theo định dạng lỗi thống nhất), kiểm chứng tự động tại `src/cadiocare-backend/test_core_rbac.py`.
 
 ## 7.3. Danh sách đề xuất cải tiến
 

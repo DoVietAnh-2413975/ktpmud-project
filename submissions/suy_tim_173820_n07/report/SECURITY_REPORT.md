@@ -181,6 +181,52 @@ Nhìn chung, quá trình đánh giá đã giúp nhóm nhận thức rõ hơn vai
 
 ---
 
+## 8. BẢNG KIỂM BẢO MẬT OWASP TOP 10 RÚT GỌN
+
+| Mã OWASP | Hạng mục kiểm tra | Trạng thái | Minh chứng trong mã nguồn | Rủi ro còn lại & Hướng xử lý |
+| :--- | :--- | :---: | :--- | :--- |
+| **A01** | Broken Access Control (Kiểm soát truy cập & RBAC) | **Đạt (cốt lõi)** | `require_roles()` trong `auth.py`; gắn trên `/api/admin/users`, `/api/admin/users/approve`, `/alerts/{id}/acknowledge`, `/etl/normalize`; kiểm thử 4 test RBAC (`401`/`403`/`200`). | Cần mở rộng kiểm tra quyền sở hữu dữ liệu (*object-level*) cho các API đồng bộ `/api/patients` khi chạy thật. |
+| **A02** | Cryptographic Failures (Mã hóa mật khẩu & dữ liệu) | **Đạt** | Mật khẩu băm bằng `bcrypt` có salt ngẫu nhiên (`auth.py:14-35`); 100% dữ liệu giả lập (*Zero PII/PHI*). | Khi triển khai sản xuất cần bắt buộc HTTPS và truyền `SECRET_KEY` qua biến môi trường. |
+| **A03** | Injection (SQL Injection & kiểm định đầu vào) | **Đạt** | Toàn bộ truy vấn dùng SQLAlchemy ORM có tham số hóa (`models.py`, `main.py`); đầu vào kiểm định bằng Pydantic (`VitalSignCreate`, `EmailStr`). | Tránh dùng `text()` thuần ở nhánh migration khi mở rộng schema về sau. |
+| **A04** | Insecure Design (Thiết kế an toàn) | **Đạt (v1.0)** | Tách cảnh báo luật tĩnh khỏi AI-CDSS; tuyệt đối không tự động ra y lệnh; tách dữ liệu giả lập Zero PII. | Bổ sung quy trình phê duyệt từng mục trước khi công bố kết quả theo góp ý bác sĩ. |
+| **A05** | Security Misconfiguration (Cấu hình bảo mật) | **Một phần** | Đã chuẩn hóa định dạng lỗi JSON không lộ stack trace (`main.py`); nhưng `CORS` đang mở `allow_origins=["*"]` và `LocalStorage` còn lưu sinh hiệu cục bộ. | Giới hạn `allow_origins` đúng tên miền Vercel và chuyển toàn bộ sinh hiệu sang PostgreSQL. |
+| **A07** | Identification & Authentication Failures | **Đạt** | JWT HS256 có hạn `exp`; từ chối tài khoản bị khóa/chờ duyệt (`403`) và sai mật khẩu (`401`); có test tự động khóa sau 5 lần sai (`test_kpis.py`). | Bổ sung cơ chế Refresh Token và giới hạn tần suất gọi (*rate limiting*) cho `/api/auth/login`. |
+| **A09** | Security Logging & Monitoring | **Một phần** | Có endpoint `/health` và ghi nhận log khởi tạo DB/sự kiện cảnh báo. | Bổ sung Audit Log lưu tập trung vào CSDL cho mọi thao tác nhạy cảm của Admin/Bác sĩ. |
+
+---
+
+## 9. BẢNG MA TRẬN PHÂN QUYỀN (VAI TRÒ × CHỨC NĂNG)
+
+| Nhóm chức năng / Endpoint | Admin (`ADMIN`) | Bác sĩ (`DOCTOR`) | Bệnh nhân (`PATIENT`) | Chưa đăng nhập |
+| :--- | :---: | :---: | :---: | :---: |
+| Kiểm tra trạng thái (`GET /`, `GET /health`) | Cho phép (`200`) | Cho phép (`200`) | Cho phép (`200`) | Cho phép (`200`) |
+| Đăng ký / Đăng nhập (`/api/auth/register`, `/login`) | Cho phép | Cho phép | Cho phép | Cho phép |
+| Quản lý & phê duyệt tài khoản (`GET /api/admin/users`, `POST /api/admin/users/approve`) | **Cho phép (`200`)** | **Từ chối (`403`)** | **Từ chối (`403`)** | **Từ chối (`401`)** |
+| Ghi nhận chỉ số sinh hiệu (`POST /vitals`) | Cho phép (`201`) | Cho phép (`201`) | **Cho phép (`201`)** | **Từ chối (`401`)** |
+| Xác nhận xử lý cảnh báo (`PUT /alerts/{id}/acknowledge`) | Cho phép (`200`) | **Cho phép (`200`)** | **Từ chối (`403`)** | **Từ chối (`401`)** |
+| Chuẩn hóa dữ liệu ETL (`POST /etl/normalize`) | Cho phép (`200`) | **Cho phép (`200`)** | **Từ chối (`403`)** | **Từ chối (`401`)** |
+| Đồng bộ hồ sơ, lịch hẹn, mẫu bệnh án (`/api/patients`, `/appointments`, `/medical-templates`) | Quản trị toàn hệ thống | Quản lý BN phụ trách | Xem/đặt lịch cá nhân | Hạn chế (chỉ thử nghiệm) |
+
+---
+
+## 10. MINH CHỨNG KIỂM TRA PHÂN QUYỀN RBAC Ở PHÍA MÁY CHỦ
+
+Cơ chế kiểm tra JWT & vai trò phía máy chủ (`auth.py`: `decode_access_token`, `get_current_user`, `require_roles`) được kiểm chứng trực tiếp bằng bộ kiểm thử tự động `src/cadiocare-backend/test_core_rbac.py` (chạy ngày 29/12/2026):
+
+```text
+test_core_rbac.py::test_rbac_unauthenticated_rejected_401 PASSED                 [ 60%]
+test_core_rbac.py::test_rbac_patient_forbidden_403 PASSED                        [ 66%]
+test_core_rbac.py::test_rbac_doctor_forbidden_on_admin_allowed_on_clinical PASSED [ 73%]
+test_core_rbac.py::test_rbac_admin_allowed_200 PASSED                            [ 80%]
+```
+
+* **Không có Bearer Token** gọi `/api/admin/users`, `/alerts/ALT-901/acknowledge`, `/etl/normalize`, `/vitals` → Máy chủ trả **`401 Unauthorized`**.
+* **Token vai trò `PATIENT`** gọi API của `ADMIN` hoặc `DOCTOR` → Máy chủ trả **`403 Forbidden`** theo định dạng lỗi thống nhất.
+* **Token vai trò `DOCTOR`** gọi `/api/admin/users` → **`403 Forbidden`**; gọi `/alerts/ALT-901/acknowledge` → **`200 OK`**.
+* **Token vai trò `ADMIN`** gọi `/api/admin/users` và `/api/admin/users/approve` → **`200 OK`**.
+
+---
+
 **Nhóm thực hiện:** N07  
 **Dự án:** CardioCare – Hệ thống quản lý bệnh nhân suy tim  
 **Tài liệu:** Security Report

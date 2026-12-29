@@ -210,3 +210,33 @@ API trả về mã `404 Not Found` nếu không tìm thấy mã cảnh báo tư�
 ```
 
 API trả về mã `200 OK` khi xử lý thành công. Các giá trị đầu vào được lấy từ đối tượng `raw_data`; nếu thiếu một số trường, chương trình sử dụng giá trị mặc định được khai báo trong mã nguồn.
+
+---
+
+## 5.6 Định dạng lỗi thống nhất (Unified Error Format)
+
+Toàn bộ API trong `src/cadiocare-backend/main.py` sử dụng hai bộ xử lý ngoại lệ tập trung (`unified_http_exception_handler` và `unified_validation_exception_handler`) để bảo đảm mọi phản hồi lỗi HTTP (`400`, `401`, `403`, `404`, `422`) đều tuân theo cùng một cấu trúc JSON:
+
+```json
+{
+  "status": "error",
+  "error": {
+    "code": 403,
+    "message": "Vai trò 'PATIENT' không có quyền truy cập chức năng này (yêu cầu: ADMIN).",
+    "path": "/api/admin/users"
+  },
+  "detail": "Vai trò 'PATIENT' không có quyền truy cập chức năng này (yêu cầu: ADMIN)."
+}
+```
+
+* Với lỗi dữ liệu đầu vào (`422 Unprocessable Entity` từ Pydantic), đối tượng `error` bổ sung thêm mảng `details` chứa danh sách trường bị sai ràng buộc.
+* Trường `detail` ở cấp ngoài được giữ song song để tương thích ngược hoàn toàn với Frontend React hiện có.
+
+---
+
+## 5.7 Đặc tả OpenAPI 3.1 và danh sách đầy đủ API triển khai
+
+Toàn bộ **17 đường dẫn API** (bao gồm nhóm xác thực, quản trị tài khoản, đồng bộ hồ sơ bệnh nhân `/api/patients`, lịch hẹn `/api/appointments`, mẫu bệnh án `/api/medical-templates`, kiểm tra sức khỏe `/health`, sinh hiệu `/vitals`, cảnh báo `/alerts/{id}/acknowledge` và ETL `/etl/normalize`) đã được xuất trực tiếp từ FastAPI `main.app.openapi()` ra tệp đặc tả chuẩn:
+
+* **Tệp OpenAPI:** `report/Technical_document/openapi.json` (OpenAPI 3.1.0, 17 paths, đầy đủ request/response schema và HTTPBearer security scheme).
+* **Kiểm chứng tự động:** Định dạng lỗi thống nhất và toàn bộ luồng API chính đã được kiểm thử tự động trong `src/cadiocare-backend/test_core_rbac.py` (15/15 PASSED).
